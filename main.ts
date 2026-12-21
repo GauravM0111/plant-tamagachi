@@ -19,8 +19,8 @@ function gen_background_img (humidity_percentage: number) {
     let STEP_RATIO = 120 / 100
     boundary = (humidity_percentage + boundary) * 2 * STEP_RATIO
 
-    background.fillRect(0, 0, S_WIDTH, S_HEIGHT, bottom)
-    background.fillRect(0, 0, S_WIDTH, boundary, top)
+    background.fillRect(0, 0, S_WIDTH, S_HEIGHT, top)
+    background.fillRect(0, 0, S_WIDTH, S_HEIGHT - boundary, bottom)
 
     return background
 }
@@ -29,19 +29,21 @@ let pip = sprites.create(assets.image`PipIdle`)
 let last_watered_at = rtcModules.readTime()
 let last_humidity = 0
 function set_pip(humidity_perc: number) {
+    let idle_image = assets.image`PipIdle`
+    let watering_image = assets.image`PipWatering`
+    
     if (humidity_perc <= 30) {
-        pip.setImage(assets.image`PipDry`)
-        return
+        idle_image = assets.image`PipDry`
+        watering_image = assets.image`PipDryWatering`
     }
 
     if (humidity_perc > last_humidity) {
-        pip.setImage(assets.image`PipWatering`)
+        pip.setImage(watering_image)
         last_watered_at = rtcModules.readTime()
         last_humidity = humidity_perc
-        return
+    } else {
+        pip.setImage(idle_image)
     }
-
-    pip.setImage(assets.image`PipIdle`)
 }
 
 for (let num_perc = 0; num_perc <= 100; num_perc++) {
