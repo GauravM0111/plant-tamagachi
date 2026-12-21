@@ -25,7 +25,34 @@ function gen_background_img (humidity_percentage: number) {
     return background
 }
 
+let pip = sprites.create(assets.image`PipIdle`)
+let last_watered_at = rtcModules.readTime()
+let last_humidity = 0
+function set_pip(humidity_perc: number) {
+    if (humidity_perc <= 30) {
+        pip.setImage(assets.image`PipDry`)
+        return
+    }
+
+    if (humidity_perc > last_humidity) {
+        pip.setImage(assets.image`PipWatering`)
+        last_watered_at = rtcModules.readTime()
+        last_humidity = humidity_perc
+        return
+    }
+
+    pip.setImage(assets.image`PipIdle`)
+}
+
 for (let num_perc = 0; num_perc <= 100; num_perc++) {
+    set_pip(num_perc)
     scene.setBackgroundImage(gen_background_img(num_perc))
+    if (num_perc % 10 == 0) {
+        for (let i = 0; i < 10; i++) {
+            set_pip(num_perc)
+            scene.setBackgroundImage(gen_background_img(num_perc))
+            pause(100)
+        }
+    }
     pause(100)
 }
